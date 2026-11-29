@@ -1,1 +1,1810 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07070c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ExcusePro" />
+  <title>ExcuseGenerator Pro — by Pacôme</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2309090f'/%3E%3Cpath d='M36 10L16 36h13l-4 18 21-26H33l3-18z' fill='%23ff2e63'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="[https://fonts.googleapis.com](https://fonts.googleapis.com)" />
+  <link rel="preconnect" href="[https://fonts.gstatic.com](https://fonts.gstatic.com)" crossorigin />
+  <link href="[https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap](https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap)" rel="stylesheet" />
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ["Outfit", "sans-serif"],
+            sans: ["Plus Jakarta Sans", "sans-serif"],
+          },
+          colors: {
+            obsidian: "#07070c",
+            surface: "#11111a",
+            surfaceLight: "#181826",
+            coral: "#ff2e63",
+            neonViolet: "#8b5cf6",
+            neonCyan: "#06b6d4",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
 
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #07070c;
+      color: #f4f4f8;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255, 46, 99, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(6, 182, 212, 0.12), transparent 45%),
+        #07070c;
+    }
+
+    .bento-card {
+      background: linear-gradient(160deg, rgba(25, 25, 40, 0.88), rgba(15, 15, 24, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(14px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff2e63 0%, #8b5cf6 55%, #06b6d4 100%);
+      background-size: 180% 180%;
+      transition: transform 0.14s ease, filter 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 10px 28px -8px rgba(255, 46, 99, 0.55);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      filter: grayscale(0.35);
+      cursor: not-allowed;
+    }
+
+    .chip {
+      transition: all 0.15s ease;
+    }
+
+    .chip-active {
+      background: linear-gradient(135deg, rgba(255, 46, 99, 0.28), rgba(139, 92, 246, 0.34));
+      border-color: rgba(255, 46, 99, 0.75);
+      color: #ffffff;
+      box-shadow: 0 0 16px -4px rgba(255, 46, 99, 0.45);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].culot-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      outline: none;
+      background: linear-gradient(90deg, #10b981 0%, #06b6d4 35%, #f59e0b 68%, #ff2e63 100%);
+    }
+
+    input[type="range"].culot-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #07070c;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 4px 14px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    input[type="range"].culot-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 4px solid #07070c;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 4px 14px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-in {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      }
+      70% {
+        transform: scale(1.03);
+        box-shadow: 0 0 0 22px rgba(34, 197, 94, 0);
+      }
+      100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+      }
+    }
+
+    .call-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadeSlideUp 0.22s ease;
+    }
+  </style>
+</head>
+<body class="pb-28">
+  <div class="bg-mesh"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#07070c]/85 backdrop-blur-xl" style="padding-top: var(--safe-top);">
+    <div class="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-coral via-neonViolet to-neonCyan shadow-lg shadow-coral/30">
+          <svg class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-lg font-extrabold leading-tight tracking-tight text-white">
+            ExcuseGenerator <span class="bg-gradient-to-r from-coral via-fuchsia-400 to-neonCyan bg-clip-text text-transparent">Pro</span>
+          </h1>
+          <p class="text-[11px] font-medium tracking-wide text-zinc-400">by Pacôme</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <div id="creditsBadge" class="flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200" title="Crédits IA restants sur l'heure">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span id="creditsCount">15</span><span class="text-zinc-500">/15</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="mx-auto max-w-lg px-4 pt-4">
+
+    <!-- ==================== ONGLET 1 : GÉNÉRATEUR D'ALIBIS ==================== -->
+    <section id="tab-alibi" class="tab-panel active space-y-4">
+
+      <!-- Contact Anti-Grillade rapide -->
+      <div class="bento-card rounded-3xl p-4">
+        <div class="mb-2.5 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">🎯 Cible & Mémoire Anti-Grillade</span>
+          <button type="button" id="quickAddContactBtn" class="text-xs font-bold text-neonCyan active:scale-95">+ Contact</button>
+        </div>
+        <div id="contactQuickBar" class="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+          <!-- Injecté par JS -->
+        </div>
+        <div id="selectedContactWarning" class="mt-2 hidden rounded-2xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200"></div>
+      </div>
+
+      <!-- Destinataire -->
+      <div class="bento-card rounded-3xl p-4 space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400">👤 Pour qui ?</label>
+        <div id="recipientChips" class="grid grid-cols-2 gap-2">
+          <button type="button" data-recipient="Prof / Lycée" class="chip chip-active rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">🎓 Prof / Lycée</button>
+          <button type="button" data-recipient="Potes / Soirée" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">🍻 Potes / Soirée</button>
+          <button type="button" data-recipient="Patron / Stage" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">💼 Patron / Stage</button>
+          <button type="button" data-recipient="Famille" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">🏠 Famille</button>
+          <button type="button" data-recipient="Crush" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">💘 Crush</button>
+          <button type="button" data-recipient="custom" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-3 text-left text-sm font-semibold active:scale-95">✍️ Champ libre</button>
+        </div>
+        <div id="customRecipientWrap" class="hidden">
+          <input id="customRecipientInput" type="text" maxlength="300" placeholder="Ex: Coach de rugby, Voisin, Proprio..." class="w-full rounded-2xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-coral focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Situation -->
+      <div class="bento-card rounded-3xl p-4 space-y-3">
+        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400">⚡ Quelle galère ?</label>
+        <div id="situationChips" class="flex flex-wrap gap-2">
+          <button type="button" data-situation="Retard (15 à 30 min)" class="chip chip-active rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-bold active:scale-95">⏰ Retard (5-45 min)</button>
+          <button type="button" data-situation="Annulation dernière minute" class="chip rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-bold active:scale-95">🚫 Annulation dernière min</button>
+          <button type="button" data-situation="Devoir ou dossier non rendu" class="chip rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-bold active:scale-95">📄 Devoir / Dossier non rendu</button>
+          <button type="button" data-situation="Oubli de répondre à un message" class="chip rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-bold active:scale-95">👻 Oubli de message</button>
+          <button type="button" data-situation="Départ anticipé d'une soirée" class="chip rounded-2xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs font-bold active:scale-95">🏃 Départ anticipé</button>
+        </div>
+      </div>
+
+      <!-- Curseur de Culot -->
+      <div class="bento-card rounded-3xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">🔥 Niveau de Culot</span>
+          <span id="audacityBadge" class="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-extrabold text-cyan-300">5/10 • Malchance crédible</span>
+        </div>
+        <input id="audacitySlider" type="range" min="1" max="10" value="5" class="culot-slider" />
+        <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-zinc-500">
+          <span>1 • Béton</span>
+          <span>5 • Crédible</span>
+          <span>8 • Olympique</span>
+          <span>10 • Délire</span>
+        </div>
+      </div>
+
+      <!-- Contexte rapide -->
+      <div class="bento-card rounded-3xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <label for="contextInput" class="text-xs font-bold uppercase tracking-wider text-zinc-400">🧩 Détail rapide (optionnel)</label>
+          <span id="contextCounter" class="text-[11px] font-semibold text-zinc-500">0/300</span>
+        </div>
+        <input id="contextInput" type="text" maxlength="300" placeholder="Ex: contrôle de spé, RER B, panne de réveil..." class="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-neonViolet focus:outline-none" />
+      </div>
+
+      <!-- Bouton Générer -->
+      <button type="button" id="generateExcuseBtn" class="btn-primary ai-action-btn flex w-full items-center justify-center gap-2.5 rounded-3xl py-4 font-display text-lg font-extrabold tracking-wide text-white">
+        <span>⚡ GÉNÉRER MON ALIBI</span>
+      </button>
+
+      <!-- Résultat IA -->
+      <div id="excuseResultCard" class="bento-card hidden animate-in rounded-3xl p-4 space-y-4 border-coral/30">
+        <div class="flex items-center justify-between">
+          <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">💬 Prêt à envoyer</span>
+          <span id="resultThemeBadge" class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-zinc-300">Thème</span>
+        </div>
+
+        <!-- Bulle SMS/WhatsApp -->
+        <div class="relative rounded-3xl rounded-tr-md bg-gradient-to-br from-[#005c4b] to-[#064e3b] p-4 text-[15px] leading-relaxed text-white shadow-lg">
+          <p id="excuseText" class="whitespace-pre-line font-medium"></p>
+          <div class="mt-2 flex items-center justify-end gap-1 text-[10px] text-emerald-200/80">
+            <span id="bubbleTime">18:24</span>
+            <span>✓✓</span>
+          </div>
+        </div>
+
+        <!-- Jauge Taux de survie -->
+        <div class="rounded-2xl bg-black/35 p-3.5 space-y-2 border border-white/5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-zinc-300">🛡️ Taux de survie estimé</span>
+            <span id="survivalRateLabel" class="font-display text-base font-extrabold text-emerald-400">0%</span>
+          </div>
+          <div class="h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div id="survivalBar" class="h-full rounded-full bg-gradient-to-r from-coral via-amber-400 to-emerald-400 transition-all duration-700 ease-out" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Conseil tactique -->
+        <div class="rounded-2xl border border-neonViolet/30 bg-neonViolet/10 p-3.5">
+          <p class="mb-1 text-[11px] font-extrabold uppercase tracking-wider text-violet-300">🧠 Conseil Tactique</p>
+          <p id="tacticalTipText" class="text-xs leading-relaxed text-zinc-200"></p>
+        </div>
+
+        <!-- Ajustements 1-tap -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-refine="more_credible" class="ai-action-btn refine-btn rounded-2xl border border-white/10 bg-white/5 py-2.5 px-2 text-xs font-bold text-zinc-100 active:scale-95">🎯 Plus crédible</button>
+          <button type="button" data-refine="more_audacious" class="ai-action-btn refine-btn rounded-2xl border border-white/10 bg-white/5 py-2.5 px-2 text-xs font-bold text-zinc-100 active:scale-95">🔥 Plus culotté</button>
+          <button type="button" data-refine="shorter" class="ai-action-btn refine-btn rounded-2xl border border-white/10 bg-white/5 py-2.5 px-2 text-xs font-bold text-zinc-100 active:scale-95">✂️ Court (SMS)</button>
+        </div>
+
+        <!-- Actions primaires -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="copyExcuseBtn" class="flex items-center justify-center gap-2 rounded-2xl bg-white py-3.5 text-sm font-extrabold text-black active:scale-95">
+            <span>📋 Copier</span>
+          </button>
+          <button type="button" id="whatsappExcuseBtn" class="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 text-sm font-extrabold text-black active:scale-95">
+            <span>💬 WhatsApp</span>
+          </button>
+        </div>
+
+        <button type="button" id="generateStoryBtn" class="flex w-full items-center justify-center gap-2 rounded-2xl border border-coral/40 bg-gradient-to-r from-coral/20 via-neonViolet/20 to-neonCyan/20 py-3.5 text-sm font-extrabold text-white active:scale-95">
+          <span>📸 Générer une carte Story (9:16)</span>
+        </button>
+
+        <button type="button" id="burnExcuseBtn" class="hidden w-full rounded-2xl border border-amber-500/35 bg-amber-500/15 py-2.5 text-xs font-bold text-amber-200 active:scale-95">
+          🔥 Enregistrer comme grillée pour ce contact
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 2 : CONTRE-ATTAQUE SMS ==================== -->
+    <section id="tab-counter" class="tab-panel space-y-4">
+      <div class="bento-card rounded-3xl p-4 space-y-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">🛡️ Contre-Attaque SMS</h2>
+          <p class="text-xs text-zinc-400">Colle le message énervé ou pressant que tu viens de recevoir. L'IA détecte le piège et te sort 3 ripostes chirurgicales.</p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="receivedMsgInput" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Message reçu</label>
+            <span id="counterCharCount" class="text-[11px] font-semibold text-zinc-500">0/300</span>
+          </div>
+          <textarea id="receivedMsgInput" rows="3" maxlength="300" placeholder='Ex: "T es où là ?? Ça fait 20 min qu on t attend devant le resto..."' class="w-full resize-none rounded-2xl border border-white/15 bg-black/40 p-3.5 text-sm text-white placeholder-zinc-500 focus:border-coral focus:outline-none"></textarea>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400">Qui t'a envoyé ça ?</label>
+          <div id="counterRelationChips" class="flex flex-wrap gap-2">
+            <button type="button" data-rel="Pote / Groupe" class="chip chip-active rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold">🍻 Pote</button>
+            <button type="button" data-rel="Prof / Administration" class="chip rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold">🎓 Prof</button>
+            <button type="button" data-rel="Patron / Collègue" class="chip rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold">💼 Patron</button>
+            <button type="button" data-rel="Parents / Famille" class="chip rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold">🏠 Famille</button>
+            <button type="button" data-rel="Crush / Couple" class="chip rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold">💘 Crush</button>
+          </div>
+        </div>
+
+        <button type="button" id="analyzeCounterBtn" class="btn-primary ai-action-btn w-full rounded-2xl py-4 font-display text-base font-extrabold text-white">
+          🔍 ANALYSER & RIPOSTER
+        </button>
+      </div>
+
+      <!-- Résultat Contre-Attaque -->
+      <div id="counterResultWrap" class="hidden animate-in space-y-3">
+        <!-- Analyse agressivité + Piège -->
+        <div class="bento-card rounded-3xl p-4 space-y-3 border-coral/35">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">🌡️ Agressivité détectée</span>
+            <span id="aggrBadge" class="rounded-full bg-coral/20 px-3 py-1 text-xs font-extrabold text-coral">0%</span>
+          </div>
+          <div class="h-3 w-full overflow-hidden rounded-full bg-white/10">
+            <div id="aggrBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-coral transition-all duration-700" style="width: 0%;"></div>
+          </div>
+          <div class="rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">⚠️ Piège détecté</p>
+            <p id="trapText" class="mt-1 text-xs leading-relaxed text-zinc-200"></p>
+          </div>
+        </div>
+
+        <!-- 3 Stratégies -->
+        <div id="counterRepliesContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 3 : DÉTECTEUR DE GRILLADE ==================== -->
+    <section id="tab-grillade" class="tab-panel space-y-4">
+      <div class="bento-card rounded-3xl p-4 space-y-3">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">🔥 Détecteur de Grillade</h2>
+          <p class="text-xs text-zinc-400">Sauvegarde tes cibles. Chaque excuse validée est mémorisée localement et bannie par l'IA lors du prochain mytho.</p>
+        </div>
+
+        <form id="addContactForm" class="flex gap-2">
+          <input id="newContactNameInput" type="text" maxlength="40" placeholder="Ex: M. Georget, Groupe Potes, Patron..." class="flex-1 rounded-2xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-neonCyan focus:outline-none" required />
+          <button type="submit" class="rounded-2xl bg-gradient-to-r from-neonViolet to-neonCyan px-4 py-3 text-sm font-extrabold text-white active:scale-95">Ajouter</button>
+        </form>
+      </div>
+
+      <div id="contactsListContainer" class="space-y-3">
+        <!-- Injecté par JS -->
+      </div>
+    </section>
+
+    <!-- ==================== ONGLET 4 : BOÎTE À OUTILS D'ÉVASION ==================== -->
+    <section id="tab-escape" class="tab-panel space-y-4">
+      <!-- Simulateur Faux Appel -->
+      <div class="bento-card rounded-3xl p-4 space-y-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 class="font-display text-lg font-extrabold text-white">📞 Faux Appel d'Urgence</h2>
+            <p class="text-xs text-zinc-400">100% hors-ligne, sonnerie audio + vibration. Parfait pour quitter un plan galère.</p>
+          </div>
+          <span class="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[10px] font-bold uppercase text-emerald-300">Instantané</span>
+        </div>
+
+        <div class="space-y-2">
+          <label for="fakeCallerInput" class="text-xs font-bold uppercase tracking-wider text-zinc-400">Nom de l'appelant</label>
+          <input id="fakeCallerInput" type="text" maxlength="32" value="Maman" class="w-full rounded-2xl border border-white/15 bg-black/40 px-4 py-3 text-sm font-semibold text-white focus:border-emerald-400 focus:outline-none" />
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" data-caller="Maman" class="caller-preset rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 active:scale-95">👩 Maman</button>
+            <button type="button" data-caller="Urgence Dentiste" class="caller-preset rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 active:scale-95">🦷 Urgence Dentiste</button>
+            <button type="button" data-caller="Patron" class="caller-preset rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 active:scale-95">💼 Patron</button>
+            <button type="button" data-caller="Numéro masqué" class="caller-preset rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-zinc-200 active:scale-95">🕶️ Masqué</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Minuteur de déclenchement</span>
+          <div id="callDelayChips" class="grid grid-cols-3 gap-2">
+            <button type="button" data-delay="0" class="chip chip-active rounded-2xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold">Maintenant</button>
+            <button type="button" data-delay="10" class="chip rounded-2xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold">Dans 10s</button>
+            <button type="button" data-delay="30" class="chip rounded-2xl border border-white/10 bg-white/5 py-2.5 text-xs font-bold">Dans 30s</button>
+          </div>
+        </div>
+
+        <button type="button" id="triggerFakeCallBtn" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-400 py-4 font-display text-base font-extrabold text-black shadow-lg shadow-emerald-500/25 active:scale-95">
+          <span>📲 DÉCLENCHER LE FAUX APPEL</span>
+        </button>
+
+        <div id="callCountdownBanner" class="hidden items-center justify-between rounded-2xl border border-emerald-500/40 bg-emerald-500/15 px-4 py-3 text-xs font-bold text-emerald-200">
+          <span id="callCountdownText">Appel entrant dans 10s...</span>
+          <button type="button" id="cancelScheduledCallBtn" class="rounded-lg bg-black/40 px-2.5 py-1 text-rose-300">Annuler</button>
+        </div>
+      </div>
+
+      <!-- Générateur de Preuve Textuelle / Alerte Trafic IA -->
+      <div class="bento-card rounded-3xl p-4 space-y-4">
+        <div>
+          <h2 class="font-display text-lg font-extrabold text-white">🚨 Fausse Alerte / Preuve Écran</h2>
+          <p class="text-xs text-zinc-400">Génère une alerte crédible (RATP, SNCF, panne réseau, convocation) à montrer directement sur ton téléphone.</p>
+        </div>
+
+        <div id="alertTypeChips" class="grid grid-cols-2 gap-2">
+          <button type="button" data-alert="Incident voyageur RATP / Métro" class="chip chip-active rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-bold">🚇 Alerte RATP</button>
+          <button type="button" data-alert="Perturbation SNCF / RER / Train" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-bold">🚆 Alerte SNCF</button>
+          <button type="button" data-alert="Panne réseau mobile ou Wi-Fi opérateur" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-bold">📡 Panne Réseau</button>
+          <button type="button" data-alert="Convocation administrative ou médicale urgente" class="chip rounded-2xl border border-white/10 bg-white/5 px-3 py-2.5 text-xs font-bold">📋 Convocation</button>
+        </div>
+
+        <input id="alertDetailInput" type="text" maxlength="300" placeholder="Précision optionnelle (Ex: Ligne 4, RER B, Free, Dentiste...)" class="w-full rounded-2xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-coral focus:outline-none" />
+
+        <button type="button" id="generateAlertBtn" class="btn-primary ai-action-btn w-full rounded-2xl py-3.5 font-display text-sm font-extrabold text-white">
+          ⚡ GÉNÉRER LA PREUVE ÉCRAN
+        </button>
+
+        <!-- Prévisualisation Alerte -->
+        <div id="alertResultWrap" class="hidden animate-in space-y-3">
+          <div id="realisticAlertCard" class="overflow-hidden rounded-3xl border border-white/15 bg-[#131520] shadow-2xl">
+            <div class="flex items-center justify-between bg-amber-500 px-4 py-2 text-black">
+              <span id="alertSenderText" class="text-xs font-black uppercase tracking-wider">INFO TRAFIC</span>
+              <span id="alertTimeNow" class="text-[11px] font-bold">À l'instant</span>
+            </div>
+            <div class="p-4 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span id="alertBadgeText" class="rounded-md bg-rose-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase text-rose-300">PERTURBATION</span>
+                <span id="alertRefText" class="text-xs font-semibold text-zinc-400"></span>
+              </div>
+              <h3 id="alertTitleText" class="font-display text-base font-extrabold text-white"></h3>
+              <p id="alertBodyText" class="text-sm leading-relaxed text-zinc-300"></p>
+              <div class="flex items-center justify-between border-t border-white/10 pt-2.5 text-xs font-bold text-amber-300">
+                <span id="alertResumeText"></span>
+                <span class="text-[10px] font-medium text-zinc-500">Alerte vérifiée</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="copyAlertBtn" class="rounded-2xl border border-white/15 bg-white/10 py-2.5 text-xs font-bold text-white active:scale-95">📋 Copier texte</button>
+            <button type="button" id="fullscreenAlertBtn" class="rounded-2xl bg-white py-2.5 text-xs font-extrabold text-black active:scale-95">📱 Afficher plein écran</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER SIGNATURE OBLIGATOIRE -->
+    <footer class="mt-8 mb-4 text-center text-xs text-zinc-500">
+      <p class="font-medium">ExcuseGenerator Pro • <span class="font-bold text-zinc-300">by Pacôme</span></p>
+      <p class="mt-1 text-[10px] text-zinc-600">Propulsé par Gemini 2.5 Pro • À consommer avec un culot modéré</p>
+    </footer>
+  </main>
+
+  <!-- NAVIGATION MOBILE EN BAS -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 border-t border-white/10 bg-[#090910]/92 backdrop-blur-xl" style="padding-bottom: var(--safe-bottom);">
+    <div class="mx-auto grid max-w-lg grid-cols-4 px-2 py-2">
+      <button type="button" data-tab="alibi" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-coral transition">
+        <span class="text-xl leading-none">⚡</span>
+        <span class="text-[11px] font-bold">Alibi</span>
+      </button>
+      <button type="button" data-tab="counter" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-zinc-400 transition">
+        <span class="text-xl leading-none">🛡️</span>
+        <span class="text-[11px] font-bold">Contre</span>
+      </button>
+      <button type="button" data-tab="grillade" class="nav-btn relative flex flex-col items-center gap-1 rounded-2xl py-2 text-zinc-400 transition">
+        <span class="text-xl leading-none">🔥</span>
+        <span class="text-[11px] font-bold">Grillades</span>
+        <span id="navContactsBadge" class="hidden absolute top-1 right-4 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-coral px-1 text-[9px] font-extrabold text-white">0</span>
+      </button>
+      <button type="button" data-tab="escape" class="nav-btn flex flex-col items-center gap-1 rounded-2xl py-2 text-zinc-400 transition">
+        <span class="text-xl leading-none">🚨</span>
+        <span class="text-[11px] font-bold">Évasion</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL STORY CARD (CANVAS 9:16) -->
+  <div id="storyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4 backdrop-blur-md">
+    <div class="w-full max-w-sm space-y-3 rounded-3xl border border-white/15 bg-[#11111a] p-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-base font-extrabold text-white">📸 Carte Story prête</h3>
+        <button type="button" id="closeStoryModalBtn" class="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-zinc-300">Fermer</button>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-white/10 bg-black">
+        <img id="storyPreviewImg" alt="Aperçu carte Story ExcuseGenerator Pro" class="mx-auto max-h-[58dvh] w-auto object-contain" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="downloadStoryBtn" class="rounded-2xl bg-white py-3 text-sm font-extrabold text-black active:scale-95">⬇️ Télécharger</button>
+        <button type="button" id="shareStoryBtn" class="btn-primary rounded-2xl py-3 text-sm font-extrabold text-white">📤 Partager</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="storyCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+  <!-- OVERLAY PLEIN ÉCRAN FAUX APPEL -->
+  <div id="fakeCallOverlay" class="fixed inset-0 z-[60] hidden flex-col justify-between bg-gradient-to-b from-[#1a2433] via-[#0d111a] to-[#050608] px-8 py-14 text-white">
+    <div class="text-center space-y-2 pt-8">
+      <p id="fakeCallStatus" class="text-sm font-medium tracking-wide text-zinc-300">Appel entrant • mobile</p>
+      <h2 id="fakeCallNameDisplay" class="font-display text-4xl font-bold tracking-tight text-white">Maman</h2>
+      <p id="fakeCallTimer" class="hidden font-mono text-lg text-emerald-400">00:00</p>
+    </div>
+
+    <!-- Contrôles appel en cours -->
+    <div id="activeCallControls" class="hidden mx-auto w-full max-w-xs space-y-8">
+      <div class="grid grid-cols-3 gap-6 text-center">
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-2xl">🔇</div>
+          <span class="text-xs text-zinc-300">Silence</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-2xl">⌨️</div>
+          <span class="text-xs text-zinc-300">Clavier</span>
+        </div>
+        <div class="flex flex-col items-center gap-1.5">
+          <div class="flex h-16 w-16 items-center justify-center rounded-full bg-white/10 text-2xl">🔊</div>
+          <span class="text-xs text-zinc-300">Haut-parleur</span>
+        </div>
+      </div>
+      <div class="flex justify-center pt-4">
+        <button type="button" id="hangupCallBtn" class="flex h-20 w-20 items-center justify-center rounded-full bg-rose-600 text-3xl shadow-xl shadow-rose-600/40 active:scale-95">
+          📞
+        </button>
+      </div>
+    </div>
+
+    <!-- Contrôles sonnerie entrante -->
+    <div id="incomingCallControls" class="mx-auto flex w-full max-w-xs items-center justify-between pb-6">
+      <div class="flex flex-col items-center gap-2">
+        <button type="button" id="declineCallBtn" class="flex h-20 w-20 items-center justify-center rounded-full bg-rose-600 text-3xl shadow-xl shadow-rose-600/40 active:scale-95">
+          ✕
+        </button>
+        <span class="text-xs font-semibold text-zinc-300">Refuser</span>
+      </div>
+      <div class="flex flex-col items-center gap-2">
+        <button type="button" id="acceptCallBtn" class="call-pulse flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500 text-3xl shadow-xl shadow-emerald-500/40 active:scale-95">
+          📞
+        </button>
+        <span class="text-xs font-semibold text-zinc-300">Accepter</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY PREUVE ALERTE PLEIN ÉCRAN (STYLE ÉCRAN VERROUILLÉ) -->
+  <div id="fullscreenAlertOverlay" class="fixed inset-0 z-[60] hidden flex-col justify-between bg-gradient-to-b from-[#0b1020] via-[#070912] to-black p-6 text-white">
+    <div class="pt-10 text-center">
+      <p id="lockScreenDate" class="text-sm font-medium text-zinc-300"></p>
+      <p id="lockScreenClock" class="font-display text-6xl font-bold tracking-tight text-white"></p>
+    </div>
+
+    <div id="lockScreenNotifSlot" class="mx-auto w-full max-w-md"></div>
+
+    <div class="pb-6 text-center">
+      <button type="button" id="closeFullscreenAlertBtn" class="rounded-full bg-white/10 px-5 py-2.5 text-xs font-bold text-zinc-300 backdrop-blur-md">
+        Fermer l'aperçu preuve
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="pointer-events-none fixed top-20 left-1/2 z-[70] -translate-x-1/2 -translate-y-4 rounded-2xl border border-white/15 bg-[#151522]/95 px-4 py-2.5 text-xs font-bold text-white opacity-0 shadow-2xl backdrop-blur-xl transition-all duration-200"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===================== STATE & CONSTANTS ===================== */
+      const STORAGE_CONTACTS_KEY = "egp_contacts_v1";
+      const STORAGE_CREDITS_KEY = "egp_session_credits_v1";
+      const COOLDOWN_SECONDS = 5;
+
+      const state = {
+        activeTab: "alibi",
+        recipient: "Prof / Lycée",
+        situation: "Retard (15 à 30 min)",
+        audacity: 5,
+        selectedContactId: null,
+        lastExcuseResult: null,
+        counterRelation: "Pote / Groupe",
+        alertType: "Incident voyageur RATP / Métro",
+        lastAlertResult: null,
+        callDelay: 0,
+        cooldownLeft: 0,
+        cooldownTimer: null,
+        credits: Number(sessionStorage.getItem(STORAGE_CREDITS_KEY) ?? 15),
+        contacts: loadContacts(),
+        storyBlob: null,
+        scheduledCallTimeout: null,
+        scheduledCallInterval: null,
+        ringInterval: null,
+        activeCallInterval: null,
+        activeCallSeconds: 0,
+        audioCtx: null,
+      };
+
+      /* ===================== UTILITIES ===================== */
+      function vibrate(pattern = 25) {
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate(pattern);
+          } catch {}
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError = false) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className =
+          "pointer-events-none fixed top-20 left-1/2 z-[70] -translate-x-1/2 rounded-2xl border px-4 py-2.5 text-xs font-bold shadow-2xl backdrop-blur-xl transition-all duration-200 " +
+          (isError
+            ? "border-coral/50 bg-rose-950/95 text-rose-100 opacity-100 translate-y-0"
+            : "border-white/15 bg-[#151522]/95 text-white opacity-100 translate-y-0");
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add("opacity-0", "-translate-y-4");
+          el.classList.remove("opacity-100", "translate-y-0");
+        }, 2800);
+      }
+
+      function formatTimeNow() {
+        return new Date().toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function updateCreditsUI(remaining) {
+        if (typeof remaining === "number" && !Number.isNaN(remaining)) {
+          state.credits = Math.max(0, Math.min(15, remaining));
+          sessionStorage.setItem(STORAGE_CREDITS_KEY, String(state.credits));
+        }
+        const badge = document.getElementById("creditsCount");
+        badge.textContent = String(state.credits);
+        const dot = document.querySelector("#creditsBadge span:first-child");
+        if (state.credits <= 3) {
+          dot.className = "h-2 w-2 rounded-full bg-coral";
+        } else if (state.credits <= 7) {
+          dot.className = "h-2 w-2 rounded-full bg-amber-400";
+        } else {
+          dot.className = "h-2 w-2 rounded-full bg-emerald-400";
+        }
+      }
+
+      /* ===================== COOLDOWN (VERROU 4) ===================== */
+      function setAiButtonsLoading(loadingText) {
+        document.querySelectorAll(".ai-action-btn").forEach((btn) => {
+          if (!btn.dataset.origHtml) {
+            btn.dataset.origHtml = btn.innerHTML;
+          }
+          btn.disabled = true;
+        });
+        if (loadingText) {
+          const activeBtn = document.activeElement;
+          if (activeBtn && activeBtn.classList.contains("ai-action-btn")) {
+            activeBtn.innerHTML = `<span class="animate-pulse">${escapeHtml(loadingText)}</span>`;
+          }
+        }
+      }
+
+      function startCooldown() {
+        clearInterval(state.cooldownTimer);
+        state.cooldownLeft = COOLDOWN_SECONDS;
+
+        const renderCooldown = () => {
+          const btns = document.querySelectorAll(".ai-action-btn");
+          if (state.cooldownLeft <= 0) {
+            clearInterval(state.cooldownTimer);
+            btns.forEach((btn) => {
+              btn.disabled = false;
+              if (btn.dataset.origHtml) {
+                btn.innerHTML = btn.dataset.origHtml;
+              }
+            });
+            return;
+          }
+          btns.forEach((btn) => {
+            btn.disabled = true;
+            if (btn.id === "generateExcuseBtn" || btn.id === "analyzeCounterBtn" || btn.id === "generateAlertBtn") {
+              btn.textContent = `⏳ Cooldown anti-spam (${state.cooldownLeft}s)...`;
+            }
+          });
+          state.cooldownLeft -= 1;
+        };
+
+        renderCooldown();
+        state.cooldownTimer = setInterval(renderCooldown, 1000);
+      }
+
+      function releaseAiButtonsImmediate() {
+        if (state.cooldownLeft > 0) return;
+        document.querySelectorAll(".ai-action-btn").forEach((btn) => {
+          btn.disabled = false;
+          if (btn.dataset.origHtml) {
+            btn.innerHTML = btn.dataset.origHtml;
+          }
+        });
+      }
+
+      /* ===================== API CALLER ===================== */
+      async function callExcuseApi(payload, loadingText) {
+        if (state.cooldownLeft > 0) {
+          showToast(`Patiente encore ${state.cooldownLeft}s avant le prochain appel.`, true);
+          return null;
+        }
+
+        setAiButtonsLoading(loadingText);
+        vibrate(20);
+
+        try {
+          const response = await fetch("/api/excuse", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const remainingHeader = response.headers.get("X-RateLimit-Remaining");
+          if (remainingHeader !== null) {
+            updateCreditsUI(Number(remainingHeader));
+          }
+
+          const json = await response.json().catch(() => ({}));
+
+          if (typeof json.remaining === "number") {
+            updateCreditsUI(json.remaining);
+          }
+
+          if (!response.ok) {
+            showToast(json.error || "Une erreur est survenue.", true);
+            vibrate([60, 40, 60]);
+            releaseAiButtonsImmediate();
+            return null;
+          }
+
+          startCooldown();
+          return json.data;
+        } catch (err) {
+          console.error(err);
+          showToast("Connexion impossible. Vérifie ton réseau.", true);
+          releaseAiButtonsImmediate();
+          return null;
+        }
+      }
+
+      /* ===================== NAVIGATION ONGLETS ===================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        vibrate(12);
+
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          panel.classList.toggle("active", panel.id === `tab-${tabName}`);
+        });
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle("text-coral", isActive);
+          btn.classList.toggle("text-zinc-400", !isActive);
+        });
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      /* ===================== GESTION CONTACTS (LOCALSTORAGE) ===================== */
+      function loadContacts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_CONTACTS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveContacts() {
+        localStorage.setItem(STORAGE_CONTACTS_KEY, JSON.stringify(state.contacts));
+        renderContactQuickBar();
+        renderContactsTab();
+        updateNavBadge();
+      }
+
+      function updateNavBadge() {
+        const totalBurned = state.contacts.reduce((acc, c) => acc + c.history.length, 0);
+        const badge = document.getElementById("navContactsBadge");
+        if (totalBurned > 0) {
+          badge.textContent = String(totalBurned);
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function addContact(name) {
+        const clean = name.trim().slice(0, 40);
+        if (!clean) return null;
+        const exists = state.contacts.find((c) => c.name.toLowerCase() === clean.toLowerCase());
+        if (exists) {
+          showToast("Ce contact existe déjà !", true);
+          return exists;
+        }
+        const newContact = {
+          id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: clean,
+          history: [],
+        };
+        state.contacts.unshift(newContact);
+        saveContacts();
+        showToast(`Contact "${clean}" ajouté !`);
+        vibrate(25);
+        return newContact;
+      }
+
+      function getSelectedContact() {
+        if (!state.selectedContactId) return null;
+        return state.contacts.find((c) => c.id === state.selectedContactId) || null;
+      }
+
+      function logExcuseToSelectedContact(silent = false) {
+        const contact = getSelectedContact();
+        if (!contact || !state.lastExcuseResult) return false;
+
+        // Évite les doublons immédiats si l'utilisateur clique deux fois sur Copier
+        const alreadyLogged = contact.history.some(
+          (h) => h.message === state.lastExcuseResult.message
+        );
+        if (alreadyLogged) return false;
+
+        contact.history.unshift({
+          id: "h_" + Date.now(),
+          date: new Date().toLocaleDateString("fr-FR", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "2-digit",
+          }),
+          theme: state.lastExcuseResult.theme || state.situation,
+          message: state.lastExcuseResult.message,
+          audacity: state.audacity,
+        });
+
+        saveContacts();
+        if (!silent) {
+          showToast(`🔥 Excuse mémorisée pour ${contact.name} (anti-répétition actif)`);
+        }
+        return true;
+      }
+
+      function renderContactQuickBar() {
+        const bar = document.getElementById("contactQuickBar");
+        const warning = document.getElementById("selectedContactWarning");
+
+        const items = [
+          `<button type="button" data-cid="" class="contact-pill shrink-0 rounded-2xl border px-3.5 py-2 text-xs font-bold transition ${
+            !state.selectedContactId
+              ? "chip-active border-coral"
+              : "border-white/10 bg-white/5 text-zinc-300"
+          }">Aucun suivi</button>`,
+          ...state.contacts.map((c) => {
+            const active = state.selectedContactId === c.id;
+            const count = c.history.length;
+            return `<button type="button" data-cid="${escapeHtml(c.id)}" class="contact-pill shrink-0 flex items-center gap-1.5 rounded-2xl border px-3.5 py-2 text-xs font-bold transition ${
+              active
+                ? "chip-active border-coral"
+                : "border-white/10 bg-white/5 text-zinc-200"
+            }">
+              <span>${escapeHtml(c.name)}</span>
+              <span class="rounded-full ${
+                count >= 3 ? "bg-coral text-white" : count > 0 ? "bg-amber-500/30 text-amber-200" : "bg-white/10 text-zinc-400"
+              } px-1.5 py-0.5 text-[10px]">${count}🔥</span>
+            </button>`;
+          }),
+        ];
+
+        bar.innerHTML = items.join("");
+        bar.querySelectorAll(".contact-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            vibrate(12);
+            state.selectedContactId = btn.dataset.cid || null;
+            renderContactQuickBar();
+            updateBurnButtonVisibility();
+          });
+        });
+
+        const current = getSelectedContact();
+        if (current && current.history.length > 0) {
+          const themes = current.history
+            .slice(0, 4)
+            .map((h) => h.theme)
+            .join(", ");
+          warning.innerHTML = `<strong>${escapeHtml(current.name)}</strong> : ${current.history.length} excuse(s) déjà grillée(s) (${escapeHtml(themes)}). L'IA ne répétera aucun de ces prétextes.`;
+          warning.classList.remove("hidden");
+        } else if (current) {
+          warning.innerHTML = `<strong>${escapeHtml(current.name)}</strong> sélectionné — casier vierge (0 excuse grillée).`;
+          warning.classList.remove("hidden");
+        } else {
+          warning.classList.add("hidden");
+        }
+      }
+
+      function renderContactsTab() {
+        const container = document.getElementById("contactsListContainer");
+        if (state.contacts.length === 0) {
+          container.innerHTML = `
+            <div class="bento-card rounded-3xl p-6 text-center space-y-2">
+              <p class="text-3xl">🕵️‍♂️</p>
+              <p class="font-display text-sm font-bold text-white">Aucun contact sous surveillance</p>
+              <p class="text-xs text-zinc-400">Ajoute un prof, un patron ou un groupe de potes ci-dessus pour bloquer les excuses en doublon.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = state.contacts
+          .map((c) => {
+            const count = c.history.length;
+            let riskBadge = `<span class="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[10px] font-bold text-emerald-300">Zone verte (${count})</span>`;
+            if (count >= 4) {
+              riskBadge = `<span class="rounded-full bg-coral/25 px-2.5 py-1 text-[10px] font-bold text-coral">Grillé à point 🔥 (${count})</span>`;
+            } else if (count >= 2) {
+              riskBadge = `<span class="rounded-full bg-amber-500/20 px-2.5 py-1 text-[10px] font-bold text-amber-300">Terrain glissant (${count})</span>`;
+            }
+
+            const historyHtml =
+              count === 0
+                ? `<p class="text-xs italic text-zinc-500">Aucune excuse enregistrée pour l'instant.</p>`
+                : c.history
+                    .map(
+                      (h) => `
+                  <div class="flex items-start justify-between gap-2 rounded-2xl border border-white/5 bg-black/35 p-3">
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-bold text-neonCyan">${escapeHtml(h.theme)}</span>
+                        <span class="text-[10px] text-zinc-500">${escapeHtml(h.date)} • Culot ${h.audacity}/10</span>
+                      </div>
+                      <p class="text-xs leading-relaxed text-zinc-300 line-clamp-2">${escapeHtml(h.message)}</p>
+                    </div>
+                    <button type="button" data-del-history="${escapeHtml(h.id)}" data-cid="${escapeHtml(c.id)}" class="shrink-0 rounded-lg bg-white/5 px-2 py-1 text-[11px] text-zinc-400 hover:text-coral">✕</button>
+                  </div>`
+                    )
+                    .join("");
+
+            return `
+              <div class="bento-card rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <h3 class="truncate font-display text-base font-extrabold text-white">${escapeHtml(c.name)}</h3>
+                    ${riskBadge}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-use-contact="${escapeHtml(c.id)}" class="rounded-xl bg-coral/20 px-3 py-1.5 text-[11px] font-extrabold text-coral active:scale-95">⚡ Alibi</button>
+                    <button type="button" data-del-contact="${escapeHtml(c.id)}" class="rounded-xl bg-white/5 px-2.5 py-1.5 text-xs text-zinc-400 active:scale-95">🗑️</button>
+                  </div>
+                </div>
+                <div class="space-y-2">${historyHtml}</div>
+              </div>`;
+          })
+          .join("");
+
+        container.querySelectorAll("[data-use-contact]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.selectedContactId = btn.dataset.useContact;
+            renderContactQuickBar();
+            updateBurnButtonVisibility();
+            switchTab("alibi");
+            showToast("Mémoire anti-grillade activée !");
+          });
+        });
+
+        container.querySelectorAll("[data-del-contact]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.delContact;
+            state.contacts = state.contacts.filter((c) => c.id !== id);
+            if (state.selectedContactId === id) state.selectedContactId = null;
+            saveContacts();
+            showToast("Contact supprimé.");
+          });
+        });
+
+        container.querySelectorAll("[data-del-history]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cid = btn.dataset.cid;
+            const hid = btn.dataset.delHistory;
+            const target = state.contacts.find((c) => c.id === cid);
+            if (target) {
+              target.history = target.history.filter((h) => h.id !== hid);
+              saveContacts();
+            }
+          });
+        });
+      }
+
+      document.getElementById("addContactForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const input = document.getElementById("newContactNameInput");
+        addContact(input.value);
+        input.value = "";
+      });
+
+      document.getElementById("quickAddContactBtn").addEventListener("click", () => {
+        switchTab("grillade");
+        setTimeout(() => document.getElementById("newContactNameInput").focus(), 180);
+      });
+
+      /* ===================== ONGLET 1 : ALIBI IA ===================== */
+      document.querySelectorAll("#recipientChips button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.querySelectorAll("#recipientChips button").forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state.recipient = btn.dataset.recipient;
+          document
+            .getElementById("customRecipientWrap")
+            .classList.toggle("hidden", state.recipient !== "custom");
+        });
+      });
+
+      document.querySelectorAll("#situationChips button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.querySelectorAll("#situationChips button").forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state.situation = btn.dataset.situation;
+        });
+      });
+
+      function updateAudacityUI(val) {
+        state.audacity = Number(val);
+        const badge = document.getElementById("audacityBadge");
+        let label = "";
+        let colorClass = "";
+        if (state.audacity <= 3) {
+          label = "Béton armé & vérifiable";
+          colorClass = "bg-emerald-500/20 text-emerald-300";
+        } else if (state.audacity <= 6) {
+          label = "Malchance crédible";
+          colorClass = "bg-cyan-500/20 text-cyan-300";
+        } else if (state.audacity <= 8) {
+          label = "Culot olympique";
+          colorClass = "bg-amber-500/20 text-amber-300";
+        } else {
+          label = "Délire total assumé";
+          colorClass = "bg-coral/25 text-coral";
+        }
+        badge.className = `rounded-full px-3 py-1 text-xs font-extrabold ${colorClass}`;
+        badge.textContent = `${state.audacity}/10 • ${label}`;
+      }
+
+      const audacitySlider = document.getElementById("audacitySlider");
+      audacitySlider.addEventListener("input", (e) => {
+        updateAudacityUI(e.target.value);
+        vibrate(8);
+      });
+
+      document.getElementById("contextInput").addEventListener("input", (e) => {
+        document.getElementById("contextCounter").textContent = `${e.target.value.length}/300`;
+      });
+
+      function updateBurnButtonVisibility() {
+        const btn = document.getElementById("burnExcuseBtn");
+        const contact = getSelectedContact();
+        if (contact && state.lastExcuseResult) {
+          btn.textContent = `🔥 Enregistrer comme grillée pour ${contact.name}`;
+          btn.classList.remove("hidden");
+        } else {
+          btn.classList.add("hidden");
+        }
+      }
+
+      function renderExcuseResult(data) {
+        state.lastExcuseResult = data;
+        const card = document.getElementById("excuseResultCard");
+        card.classList.remove("hidden");
+
+        document.getElementById("excuseText").textContent = data.message || "";
+        document.getElementById("bubbleTime").textContent = formatTimeNow();
+        document.getElementById("resultThemeBadge").textContent = data.theme || "Alibi IA";
+        document.getElementById("tacticalTipText").textContent = data.tacticalTip || "Reste naturel et n'en rajoute pas.";
+
+        const survival = Math.max(0, Math.min(100, Number(data.survivalRate) || 70));
+        const label = document.getElementById("survivalRateLabel");
+        const bar = document.getElementById("survivalBar");
+        label.textContent = `${survival}%`;
+
+        if (survival >= 70) {
+          label.className = "font-display text-base font-extrabold text-emerald-400";
+        } else if (survival >= 40) {
+          label.className = "font-display text-base font-extrabold text-amber-400";
+        } else {
+          label.className = "font-display text-base font-extrabold text-coral";
+        }
+
+        bar.style.width = "0%";
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            bar.style.width = `${survival}%`;
+          }, 50);
+        });
+
+        updateBurnButtonVisibility();
+        vibrate([25, 40, 25]);
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      async function requestExcuse(refinement = "") {
+        const finalRecipient =
+          state.recipient === "custom"
+            ? document.getElementById("customRecipientInput").value.trim() || "Quelqu'un"
+            : state.recipient;
+
+        const contact = getSelectedContact();
+        const historyThemes = contact
+          ? contact.history.slice(0, 8).map((h) => `${h.theme} (${h.date})`)
+          : [];
+
+        const payload = {
+          mode: "excuse",
+          recipient: finalRecipient,
+          situation: state.situation,
+          audacity: state.audacity,
+          context: document.getElementById("contextInput").value.trim(),
+          contactName: contact ? contact.name : "",
+          history: historyThemes,
+          refinement,
+          previousExcuse: refinement && state.lastExcuseResult ? state.lastExcuseResult.message : "",
+        };
+
+        const data = await callExcuseApi(payload, "⚡ Rédaction de l'alibi...");
+        if (data) {
+          renderExcuseResult(data);
+        }
+      }
+
+      document.getElementById("generateExcuseBtn").addEventListener("click", () => requestExcuse(""));
+
+      document.querySelectorAll(".refine-btn").forEach((btn) => {
+        btn.addEventListener("click", () => requestExcuse(btn.dataset.refine));
+      });
+
+      document.getElementById("copyExcuseBtn").addEventListener("click", async () => {
+        if (!state.lastExcuseResult) return;
+        try {
+          await navigator.clipboard.writeText(state.lastExcuseResult.message);
+          vibrate([20, 30, 20]);
+          const logged = logExcuseToSelectedContact(true);
+          showToast(logged ? "✅ Copié & ajouté à la mémoire anti-grillade !" : "✅ Excuse copiée !");
+        } catch {
+          showToast("Copie impossible sur ce navigateur.", true);
+        }
+      });
+
+      document.getElementById("whatsappExcuseBtn").addEventListener("click", () => {
+        if (!state.lastExcuseResult) return;
+        vibrate(20);
+        logExcuseToSelectedContact(true);
+        const url = `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(state.lastExcuseResult.message)}`;
+        window.open(url, "_blank", "noopener");
+      });
+
+      document.getElementById("burnExcuseBtn").addEventListener("click", () => {
+        vibrate(25);
+        logExcuseToSelectedContact(false);
+      });
+
+      /* ===================== CARTE STORY HTML5 CANVAS (FILIGRANE BY PACÔME) ===================== */
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const paragraphs = String(text).split("\n");
+        const lines = [];
+        for (const p of paragraphs) {
+          const words = p.split(" ");
+          let current = "";
+          for (const word of words) {
+            const test = current ? `${current} ${word}` : word;
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = word;
+            } else {
+              current = test;
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines;
+      }
+
+      function generateStoryCard() {
+        if (!state.lastExcuseResult) return;
+        vibrate(25);
+
+        const canvas = document.getElementById("storyCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = 1080;
+        const H = 1920;
+
+        // 1. Fond sombre + halos néon
+        ctx.fillStyle = "#07070c";
+        ctx.fillRect(0, 0, W, H);
+
+        const grad1 = ctx.createRadialGradient(180, 260, 40, 180, 260, 620);
+        grad1.addColorStop(0, "rgba(255, 46, 99, 0.45)");
+        grad1.addColorStop(1, "rgba(255, 46, 99, 0)");
+        ctx.fillStyle = grad1;
+        ctx.fillRect(0, 0, W, H);
+
+        const grad2 = ctx.createRadialGradient(900, 1520, 40, 900, 1520, 680);
+        grad2.addColorStop(0, "rgba(139, 92, 246, 0.45)");
+        grad2.addColorStop(1, "rgba(139, 92, 246, 0)");
+        ctx.fillStyle = grad2;
+        ctx.fillRect(0, 0, W, H);
+
+        const grad3 = ctx.createRadialGradient(880, 380, 20, 880, 380, 460);
+        grad3.addColorStop(0, "rgba(6, 182, 212, 0.30)");
+        grad3.addColorStop(1, "rgba(6, 182, 212, 0)");
+        ctx.fillStyle = grad3;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Titre haut
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 58px Outfit, sans-serif";
+        ctx.fillText("⚡ ExcuseGenerator Pro", W / 2, 220);
+
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.font = "600 32px Plus Jakarta Sans, sans-serif";
+        const recipientDisplay =
+          state.recipient === "custom"
+            ? document.getElementById("customRecipientInput").value.trim() || "Cible"
+            : state.recipient;
+        ctx.fillText(`${recipientDisplay}  •  Culot ${state.audacity}/10`, W / 2, 285);
+
+        // 3. Carte Bento centrale
+        const cardX = 86;
+        const cardY = 390;
+        const cardW = W - 172;
+        const cardH = 1110;
+
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 54);
+        ctx.fillStyle = "rgba(20, 20, 34, 0.92)";
+        ctx.fill();
+        ctx.lineWidth = 4;
+        const borderGrad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + cardH);
+        borderGrad.addColorStop(0, "#ff2e63");
+        borderGrad.addColorStop(0.5, "#8b5cf6");
+        borderGrad.addColorStop(1, "#06b6d4");
+        ctx.strokeStyle = borderGrad;
+        ctx.stroke();
+
+        // Badge thème
+        drawRoundedRect(ctx, cardX + 60, cardY + 62, 420, 68, 34);
+        ctx.fillStyle = "rgba(255, 46, 99, 0.22)";
+        ctx.fill();
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ff6b93";
+        ctx.font = "700 30px Plus Jakarta Sans, sans-serif";
+        ctx.fillText(`🔥 ${(state.lastExcuseResult.theme || "ALIBI CERTIFIÉ").slice(0, 22)}`, cardX + 92, cardY + 106);
+
+        // Texte de l'excuse (bulle)
+        drawRoundedRect(ctx, cardX + 60, cardY + 175, cardW - 120, 520, 40);
+        const bubbleGrad = ctx.createLinearGradient(cardX + 60, cardY + 175, cardX + cardW - 60, cardY + 695);
+        bubbleGrad.addColorStop(0, "#065f46");
+        bubbleGrad.addColorStop(1, "#043f32");
+        ctx.fillStyle = bubbleGrad;
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 42px Plus Jakarta Sans, sans-serif";
+        const excuseLines = wrapCanvasText(ctx, `« ${state.lastExcuseResult.message} »`, cardW - 210);
+        let textY = cardY + 258;
+        const maxLines = 8;
+        excuseLines.slice(0, maxLines).forEach((line, idx) => {
+          const suffix = idx === maxLines - 1 && excuseLines.length > maxLines ? "..." : "";
+          ctx.fillText(line + suffix, cardX + 105, textY);
+          textY += 56;
+        });
+
+        // Jauge de survie
+        const survival = Math.max(0, Math.min(100, Number(state.lastExcuseResult.survivalRate) || 70));
+        ctx.fillStyle = "#d4d4d8";
+        ctx.font = "700 32px Plus Jakarta Sans, sans-serif";
+        ctx.fillText("🛡️ TAUX DE SURVIE", cardX + 66, cardY + 775);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = survival >= 70 ? "#34d399" : survival >= 40 ? "#fbbf24" : "#ff2e63";
+        ctx.font = "800 44px Outfit, sans-serif";
+        ctx.fillText(`${survival}%`, cardX + cardW - 66, cardY + 778);
+
+        drawRoundedRect(ctx, cardX + 66, cardY + 805, cardW - 132, 34, 17);
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fill();
+
+        const barW = Math.max(40, ((cardW - 132) * survival) / 100);
+        drawRoundedRect(ctx, cardX + 66, cardY + 805, barW, 34, 17);
+        ctx.fillStyle = borderGrad;
+        ctx.fill();
+
+        // Conseil tactique
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#c4b5fd";
+        ctx.font = "800 28px Plus Jakarta Sans, sans-serif";
+        ctx.fillText("🧠 CONSEIL TACTIQUE", cardX + 66, cardY + 915);
+
+        ctx.fillStyle = "#e4e4e7";
+        ctx.font = "500 31px Plus Jakarta Sans, sans-serif";
+        const tipLines = wrapCanvasText(ctx, state.lastExcuseResult.tacticalTip || "", cardW - 132);
+        let tipY = cardY + 965;
+        tipLines.slice(0, 3).forEach((line) => {
+          ctx.fillText(line, cardX + 66, tipY);
+          tipY += 42;
+        });
+
+        // 4. Filigrane obligatoire "by Pacôme"
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.font = "700 32px Outfit, sans-serif";
+        ctx.fillText("ExcuseGenerator Pro  •  by Pacôme", W / 2, 1690);
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+        ctx.font = "500 24px Plus Jakarta Sans, sans-serif";
+        ctx.fillText("Généré par IA • Mode Urgence", W / 2, 1740);
+
+        canvas.toBlob((blob) => {
+          state.storyBlob = blob;
+          const url = URL.createObjectURL(blob);
+          document.getElementById("storyPreviewImg").src = url;
+          const modal = document.getElementById("storyModal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        }, "image/png");
+      }
+
+      document.getElementById("generateStoryBtn").addEventListener("click", generateStoryCard);
+
+      document.getElementById("closeStoryModalBtn").addEventListener("click", () => {
+        const modal = document.getElementById("storyModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+
+      document.getElementById("downloadStoryBtn").addEventListener("click", () => {
+        if (!state.storyBlob) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(state.storyBlob);
+        a.download = `excuse-pro-by-pacome-${Date.now()}.png`;
+        a.click();
+        vibrate(20);
+        showToast("📥 Carte Story téléchargée !");
+      });
+
+      document.getElementById("shareStoryBtn").addEventListener("click", async () => {
+        if (!state.storyBlob) return;
+        const file = new File([state.storyBlob], "excuse-pro-by-pacome.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              title: "ExcuseGenerator Pro by Pacôme",
+              text: "Mon alibi généré en urgence ⚡",
+              files: [file],
+            });
+            return;
+          } catch {}
+        }
+        document.getElementById("downloadStoryBtn").click();
+      });
+
+      /* ===================== ONGLET 2 : CONTRE-ATTAQUE SMS ===================== */
+      document.getElementById("receivedMsgInput").addEventListener("input", (e) => {
+        document.getElementById("counterCharCount").textContent = `${e.target.value.length}/300`;
+      });
+
+      document.querySelectorAll("#counterRelationChips button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.querySelectorAll("#counterRelationChips button").forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state.counterRelation = btn.dataset.rel;
+        });
+      });
+
+      document.getElementById("analyzeCounterBtn").addEventListener("click", async () => {
+        const msg = document.getElementById("receivedMsgInput").value.trim();
+        if (!msg) {
+          showToast("Colle d'abord le message que tu as reçu !", true);
+          vibrate([40, 30, 40]);
+          return;
+        }
+
+        const data = await callExcuseApi(
+          {
+            mode: "counter",
+            receivedMessage: msg,
+            relation: state.counterRelation,
+          },
+          "🔍 Analyse de la menace..."
+        );
+
+        if (!data) return;
+
+        const wrap = document.getElementById("counterResultWrap");
+        wrap.classList.remove("hidden");
+
+        const score = Math.max(0, Math.min(100, Number(data.aggressiveness) || 60));
+        document.getElementById("aggrBadge").textContent = `${score}% • ${data.aggressivenessLabel || "Sous tension"}`;
+        const aggrBar = document.getElementById("aggrBar");
+        aggrBar.style.width = "0%";
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            aggrBar.style.width = `${score}%`;
+          }, 50);
+        });
+
+        document.getElementById("trapText").textContent = data.trapDetected || "Pression directe pour te faire culpabiliser.";
+
+        const replies = data.replies || {};
+        const strategies = [
+          {
+            title: "🕊️ 1. La Désamorceuse",
+            subtitle: "Calme & empathique — fait retomber la pression",
+            accent: "border-emerald-500/35 bg-emerald-500/10",
+            text: replies.desamorceuse || "",
+          },
+          {
+            title: "♟️ 2. La Contre-Offensive",
+            subtitle: "Retourne subtilement la situation",
+            accent: "border-neonViolet/40 bg-neonViolet/10",
+            text: replies.contreOffensive || "",
+          },
+          {
+            title: "🎭 3. La Pirouette Culottée",
+            subtitle: "Humour désarmant & aplomb total",
+            accent: "border-coral/40 bg-coral/10",
+            text: replies.pirouette || "",
+          },
+        ];
+
+        const container = document.getElementById("counterRepliesContainer");
+        container.innerHTML = strategies
+          .map(
+            (s, i) => `
+          <div class="bento-card rounded-3xl p-4 space-y-3 ${s.accent}">
+            <div>
+              <h3 class="font-display text-sm font-extrabold text-white">${s.title}</h3>
+              <p class="text-[11px] text-zinc-400">${s.subtitle}</p>
+            </div>
+            <p class="rounded-2xl bg-black/40 p-3.5 text-sm leading-relaxed text-zinc-100">${escapeHtml(s.text)}</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-copy-reply="${i}" class="rounded-xl bg-white py-2.5 text-xs font-extrabold text-black active:scale-95">📋 Copier</button>
+              <button type="button" data-wa-reply="${i}" class="rounded-xl bg-[#25D366] py-2.5 text-xs font-extrabold text-black active:scale-95">💬 WhatsApp</button>
+            </div>
+          </div>`
+          )
+          .join("");
+
+        container.querySelectorAll("[data-copy-reply]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const text = strategies[Number(btn.dataset.copyReply)].text;
+            await navigator.clipboard.writeText(text);
+            vibrate(25);
+            showToast("✅ Riposte copiée !");
+          });
+        });
+
+        container.querySelectorAll("[data-wa-reply]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const text = strategies[Number(btn.dataset.waReply)].text;
+            vibrate(20);
+            window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(text)}`, "_blank", "noopener");
+          });
+        });
+
+        vibrate([25, 35, 25]);
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      /* ===================== ONGLET 4 : FAUX APPEL (WEB AUDIO + VIBRATION) ===================== */
+      document.querySelectorAll(".caller-preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.getElementById("fakeCallerInput").value = btn.dataset.caller;
+        });
+      });
+
+      document.querySelectorAll("#callDelayChips button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.querySelectorAll("#callDelayChips button").forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state.callDelay = Number(btn.dataset.delay);
+        });
+      });
+
+      function ensureAudioContext() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioContextClass();
+        }
+        if (state.audioCtx.state === "suspended") {
+          state.audioCtx.resume().catch(() => {});
+        }
+        return state.audioCtx;
+      }
+
+      function playRingtoneBurst() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const notes = [880, 1108.73, 1318.51, 1108.73]; // Accord brillant type sonnerie smartphone
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.28);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.3);
+        });
+      }
+
+      function stopAllCallLoops() {
+        clearInterval(state.ringInterval);
+        clearInterval(state.activeCallInterval);
+        state.ringInterval = null;
+        state.activeCallInterval = null;
+        if (navigator.vibrate) navigator.vibrate(0);
+      }
+
+      function openFakeCallScreen() {
+        const caller = document.getElementById("fakeCallerInput").value.trim() || "Maman";
+        document.getElementById("fakeCallNameDisplay").textContent = caller;
+        document.getElementById("fakeCallStatus").textContent = "Appel entrant • mobile";
+        document.getElementById("fakeCallTimer").classList.add("hidden");
+        document.getElementById("incomingCallControls").classList.remove("hidden");
+        document.getElementById("activeCallControls").classList.add("hidden");
+
+        const overlay = document.getElementById("fakeCallOverlay");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+
+        stopAllCallLoops();
+        const ringTick = () => {
+          playRingtoneBurst();
+          vibrate([350, 180, 350]);
+        };
+        ringTick();
+        state.ringInterval = setInterval(ringTick, 1900);
+      }
+
+      function closeFakeCallScreen() {
+        stopAllCallLoops();
+        const overlay = document.getElementById("fakeCallOverlay");
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      }
+
+      function cancelScheduledCall() {
+        clearTimeout(state.scheduledCallTimeout);
+        clearInterval(state.scheduledCallInterval);
+        document.getElementById("callCountdownBanner").classList.add("hidden");
+        document.getElementById("callCountdownBanner").classList.remove("flex");
+      }
+
+      document.getElementById("triggerFakeCallBtn").addEventListener("click", () => {
+        // Débloque l'AudioContext dès le clic utilisateur (indispensable sur iOS Safari)
+        ensureAudioContext();
+        vibrate(20);
+        cancelScheduledCall();
+
+        if (state.callDelay === 0) {
+          openFakeCallScreen();
+          return;
+        }
+
+        let remaining = state.callDelay;
+        const banner = document.getElementById("callCountdownBanner");
+        const text = document.getElementById("callCountdownText");
+        banner.classList.remove("hidden");
+        banner.classList.add("flex");
+        text.textContent = `⏳ Faux appel programmé dans ${remaining}s...`;
+
+        state.scheduledCallInterval = setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            text.textContent = `⏳ Faux appel programmé dans ${remaining}s...`;
+          }
+        }, 1000);
+
+        state.scheduledCallTimeout = setTimeout(() => {
+          cancelScheduledCall();
+          openFakeCallScreen();
+        }, state.callDelay * 1000);
+      });
+
+      document.getElementById("cancelScheduledCallBtn").addEventListener("click", () => {
+        cancelScheduledCall();
+        showToast("Faux appel annulé.");
+      });
+
+      document.getElementById("declineCallBtn").addEventListener("click", () => {
+        vibrate(25);
+        closeFakeCallScreen();
+      });
+
+      document.getElementById("hangupCallBtn").addEventListener("click", () => {
+        vibrate(30);
+        closeFakeCallScreen();
+      });
+
+      document.getElementById("acceptCallBtn").addEventListener("click", () => {
+        stopAllCallLoops();
+        vibrate(20);
+        document.getElementById("incomingCallControls").classList.add("hidden");
+        document.getElementById("activeCallControls").classList.remove("hidden");
+        document.getElementById("fakeCallStatus").textContent = "Appel en cours";
+
+        const timerEl = document.getElementById("fakeCallTimer");
+        timerEl.classList.remove("hidden");
+        state.activeCallSeconds = 0;
+        timerEl.textContent = "00:00";
+
+        state.activeCallInterval = setInterval(() => {
+          state.activeCallSeconds += 1;
+          const m = String(Math.floor(state.activeCallSeconds / 60)).padStart(2, "0");
+          const s = String(state.activeCallSeconds % 60).padStart(2, "0");
+          timerEl.textContent = `${m}:${s}`;
+        }, 1000);
+      });
+
+      /* ===================== ONGLET 4 : PREUVE ALERTE TRAFIC IA ===================== */
+      document.querySelectorAll("#alertTypeChips button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          vibrate(12);
+          document.querySelectorAll("#alertTypeChips button").forEach((b) => b.classList.remove("chip-active"));
+          btn.classList.add("chip-active");
+          state.alertType = btn.dataset.alert;
+        });
+      });
+
+      document.getElementById("generateAlertBtn").addEventListener("click", async () => {
+        const data = await callExcuseApi(
+          {
+            mode: "alert",
+            alertType: state.alertType,
+            alertDetail: document.getElementById("alertDetailInput").value.trim(),
+          },
+          "🚨 Création de l'alerte..."
+        );
+
+        if (!data) return;
+
+        state.lastAlertResult = data;
+        document.getElementById("alertSenderText").textContent = data.sender || "ALERTE OFFICIELLE";
+        document.getElementById("alertTimeNow").textContent = `À ${formatTimeNow()}`;
+        document.getElementById("alertBadgeText").textContent = data.badge || "INCIDENT EN COURS";
+        document.getElementById("alertRefText").textContent = data.reference || "";
+        document.getElementById("alertTitleText").textContent = data.title || "Perturbation importante";
+        document.getElementById("alertBodyText").textContent = data.body || "";
+        document.getElementById("alertResumeText").textContent = data.estimatedResume || "Reprise indéterminée";
+
+        const wrap = document.getElementById("alertResultWrap");
+        wrap.classList.remove("hidden");
+        vibrate([20, 30, 20]);
+        wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      document.getElementById("copyAlertBtn").addEventListener("click", async () => {
+        if (!state.lastAlertResult) return;
+        const a = state.lastAlertResult;
+        const formatted = `[${a.sender} - ${a.badge}]\n${a.title}\n${a.body}\n${a.estimatedResume}`;
+        await navigator.clipboard.writeText(formatted);
+        vibrate(20);
+        showToast("📋 Alerte copiée !");
+      });
+
+      document.getElementById("fullscreenAlertBtn").addEventListener("click", () => {
+        if (!state.lastAlertResult) return;
+        vibrate(20);
+        const now = new Date();
+        document.getElementById("lockScreenDate").textContent = now.toLocaleDateString("fr-FR", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        });
+        document.getElementById("lockScreenClock").textContent = formatTimeNow();
+
+        const clone = document.getElementById("realisticAlertCard").cloneNode(true);
+        clone.removeAttribute("id");
+        const slot = document.getElementById("lockScreenNotifSlot");
+        slot.innerHTML = "";
+        slot.appendChild(clone);
+
+        const overlay = document.getElementById("fullscreenAlertOverlay");
+        overlay.classList.remove("hidden");
+        overlay.classList.add("flex");
+      });
+
+      document.getElementById("closeFullscreenAlertBtn").addEventListener("click", () => {
+        const overlay = document.getElementById("fullscreenAlertOverlay");
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+      });
+
+      /* ===================== INIT ===================== */
+      updateCreditsUI(state.credits);
+      updateAudacityUI(5);
+      renderContactQuickBar();
+      renderContactsTab();
+      updateNavBadge();
+    })();
+  </script>
+</body>
+</html>
