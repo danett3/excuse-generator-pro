@@ -1,10 +1,15 @@
-// Vercel Serverless Function (Node.js 18+ natif)
+// Vercel Serverless Function avec bascule automatique anti-saturation
 
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const MAX_FIELD_LENGTH = 300;
-const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+
+// Ordre de priorité : si un modèle est saturé (503), bascule automatique sur le suivant
+const GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
+  "gemini-3.8-pro",
+];
 
 const ipStore = new Map();
 
@@ -156,6 +161,59 @@ Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :
 {"sender":"Info Trafic RATP","badge":"TRAFIC INTERROMPU","title":"Titre court","body":"Message officiel crédible en 2 phrases courtes.","reference":"Ligne / Code","estimatedResume":"Reprise estimée : +25 min"}`;
 }
 
+async function callGeminiWithFallback(apiKey, prompt) {
+  let lastErrorMsg = "Serveurs Gemini momentanément surchargés.";
+
+  for (const model of GEMINI_MODELS) {
+    const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent`;
+    const isGemini3 = model.startsWith("gemini-3");
+
+    const generationConfig = {
+      responseMimeType: "application/json",
+      maxOutputTokens: 600,
+    };
+
+    if (isGemini3) {
+      generationConfig.thinkingConfig = { thinkingLevel: "low" };
+    } else {
+      generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig,
+      }),
+    });
+
+    if (response.ok) {
+      const geminiData = await response.json();
+      const parts = geminiData?.candidates?.[0]?.content?.parts || [];
+      const textPart =
+        parts.find((p) => typeof p.text === "string" && !p.thought)?.text ||
+        parts.map((p) => p.text || "").join("");
+
+      return extractJson(textPart);
+    }
+
+    const errJson = await response.json().catch(() => null);
+    lastErrorMsg = errJson?.error?.message || `Code HTTP ${response.status}`;
+    console.warn(`Modèle ${model} indisponible (${response.status}) : ${lastErrorMsg}`);
+
+    // Si erreur de clé invalide (400/403), inutile d'essayer les autres modèles
+    if (response.status === 400 || response.status === 403) {
+      break;
+    }
+  }
+
+  throw new Error(lastErrorMsg);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
@@ -217,42 +275,7 @@ module.exports = async function handler(req, res) {
   else return res.status(400).json({ error: "Mode invalide.", remaining: rate.remaining });
 
   try {
-    const geminiResponse = await fetch(GEMINI_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          maxOutputTokens: 600,
-          thinkingConfig: {
-            thinkingLevel: "low",
-          },
-        },
-      }),
-    });
-
-    if (!geminiResponse.ok) {
-      const errJson = await geminiResponse.json().catch(() => null);
-      const googleMsg = errJson?.error?.message || `Code HTTP ${geminiResponse.status}`;
-      console.error("Gemini API Error:", geminiResponse.status, googleMsg);
-      return res.status(502).json({
-        error: `Erreur Google API : ${googleMsg}`,
-        remaining: rate.remaining,
-      });
-    }
-
-    const geminiData = await geminiResponse.json();
-    const parts = geminiData?.candidates?.[0]?.content?.parts || [];
-    const textPart =
-      parts.find((p) => typeof p.text === "string" && !p.thought)?.text ||
-      parts.map((p) => p.text || "").join("");
-
-    const parsed = extractJson(textPart);
-
+    const parsed = await callGeminiWithFallback(apiKey, prompt);
     return res.status(200).json({
       ok: true,
       mode,
@@ -260,9 +283,8 @@ module.exports = async function handler(req, res) {
       remaining: rate.remaining,
     });
   } catch (err) {
-    console.error("Handler Error:", err);
-    return res.status(500).json({
-      error: `Erreur serveur : ${err.message}`,
+    return res.status(502).json({
+      error: `Google API saturée : ${err.message}`,
       remaining: rate.remaining,
     });
   }
