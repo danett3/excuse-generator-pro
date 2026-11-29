@@ -1,10 +1,15 @@
-// Vercel Serverless Function (Node.js 18+ natif)
+// Vercel Serverless Function avec bascule automatique anti-saturation
 
 const RATE_LIMIT_MAX = 15;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
 const MAX_FIELD_LENGTH = 300;
-const GEMINI_ENDPOINT =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent";
+
+const GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
+const GEMINI_MODELS = [
+  "gemini-3.8-flash",
+  "gemini-2.5-flash",
+  "gemini-3.8-pro",
+];
 
 const ipStore = new Map();
 
@@ -69,13 +74,13 @@ function isOriginAllowed(req) {
 
 function validateTextField(value, fieldName, required = false) {
   if (value === undefined || value === null || value === "") {
-    return required ? `Le champ "${fieldName}" est requis.` : null;
+    return required ? 'Le champ "' + fieldName + '" est requis.' : null;
   }
   if (typeof value !== "string") {
-    return `Le champ "${fieldName}" doit être du texte.`;
+    return 'Le champ "' + fieldName + '" doit être du texte.';
   }
   if (value.trim().length > MAX_FIELD_LENGTH) {
-    return `Le champ "${fieldName}" dépasse ${MAX_FIELD_LENGTH} caractères.`;
+    return 'Le champ "' + fieldName + '" dépasse ' + MAX_FIELD_LENGTH + " caractères.";
   }
   return null;
 }
@@ -118,42 +123,100 @@ function buildExcusePrompt(body) {
 
   let refineLine = "";
   if (refinement === "more_credible" && previousExcuse) {
-    refineLine = `Réécris en beaucoup plus crédible et sobre : "${previousExcuse}".`;
+    refineLine = 'Réécris en beaucoup plus crédible et sobre : "' + previousExcuse + '".';
   } else if (refinement === "more_audacious" && previousExcuse) {
-    refineLine = `Réécris avec beaucoup plus de culot et d'originalité : "${previousExcuse}".`;
+    refineLine = 'Réécris avec beaucoup plus de culot et d\'originalité : "' + previousExcuse + '".';
   } else if (refinement === "shorter" && previousExcuse) {
-    refineLine = `Raccourcis en un SMS de 12 mots max : "${previousExcuse}".`;
+    refineLine = 'Raccourcis en un SMS de 12 mots max : "' + previousExcuse + '".';
   }
 
   const banLine =
     historyList.length > 0
-      ? `Interdit pour ${contactName || recipient} : [${historyList.join(", ")}].`
+      ? "Interdit pour " + (contactName || recipient) + " : [" + historyList.join(", ") + "]."
       : "";
 
-  return `Génère un SMS d'excuse en français naturel (vouvoiement si Prof/Patron/CPE, tutoiement si Potes/Crush/Famille).
-Cible: ${recipient} | Situation: ${situation} | Culot: ${audacity}/10 | Détail: ${context || "Aucun"}
-${refineLine}
-${banLine}
-Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :
-{"message":"SMS prêt à envoyer (2 phrases max)","survivalRate":78,"tacticalTip":"Conseil malin en 12 mots max","theme":"Thème en 3 mots"}`;
+  return (
+    "Génère un SMS d'excuse en français naturel (vouvoiement si Prof/Patron/CPE, tutoiement si Potes/Crush/Famille).\n" +
+    "Cible: " + recipient + " | Situation: " + situation + " | Culot: " + audacity + "/10 | Détail: " + (context || "Aucun") + "\n" +
+    refineLine + "\n" +
+    banLine + "\n" +
+    "Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :\n" +
+    '{"message":"SMS prêt à envoyer (2 phrases max)","survivalRate":78,"tacticalTip":"Conseil malin en 12 mots max","theme":"Thème en 3 mots"}'
+  );
 }
 
 function buildCounterPrompt(body) {
   const receivedMessage = sanitize(body.receivedMessage);
   const relation = sanitize(body.relation) || "Pote";
 
-  return `Analyse ce SMS reçu de "${relation}" : "${receivedMessage}".
-Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :
-{"aggressiveness":80,"aggressivenessLabel":"Label court","trapDetected":"Piège en 12 mots max","replies":{"desamorceuse":"SMS calme et empathique","contreOffensive":"SMS qui retourne la situation","pirouette":"SMS humour culotté"}}`;
+  return (
+    'Analyse ce SMS reçu de "' + relation + '" : "' + receivedMessage + '".\n' +
+    "Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :\n" +
+    '{"aggressiveness":80,"aggressivenessLabel":"Label court","trapDetected":"Piège en 12 mots max","replies":{"desamorceuse":"SMS calme et empathique","contreOffensive":"SMS qui retourne la situation","pirouette":"SMS humour culotté"}}'
+  );
 }
 
 function buildAlertPrompt(body) {
   const alertType = sanitize(body.alertType) || "Alerte RATP";
   const alertDetail = sanitize(body.alertDetail);
 
-  return `Génère une alerte smartphone française crédible (${alertType}, détail: ${alertDetail || "ligne standard"}).
-Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :
-{"sender":"Info Trafic RATP","badge":"TRAFIC INTERROMPU","title":"Titre court","body":"Message officiel crédible en 2 phrases courtes.","reference":"Ligne / Code","estimatedResume":"Reprise estimée : +25 min"}`;
+  return (
+    "Génère une alerte smartphone française crédible (" + alertType + ", détail: " + (alertDetail || "ligne standard") + ").\n" +
+    "Réponds UNIQUEMENT en JSON compact (sans markdown) avec ce schéma exact :\n" +
+    '{"sender":"Info Trafic RATP","badge":"TRAFIC INTERROMPU","title":"Titre court","body":"Message officiel crédible en 2 phrases courtes.","reference":"Ligne / Code","estimatedResume":"Reprise estimée : +25 min"}'
+  );
+}
+
+async function callGeminiWithFallback(apiKey, prompt) {
+  let lastErrorMsg = "Serveurs Gemini momentanément surchargés.";
+
+  for (const model of GEMINI_MODELS) {
+    const endpoint = GEMINI_BASE_URL + model + ":generateContent";
+    const isGemini3 = model.startsWith("gemini-3");
+
+    const generationConfig = {
+      responseMimeType: "application/json",
+      maxOutputTokens: 600,
+    };
+
+    if (isGemini3) {
+      generationConfig.thinkingConfig = { thinkingLevel: "low" };
+    } else {
+      generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig,
+      }),
+    });
+
+    if (response.ok) {
+      const geminiData = await response.json();
+      const parts = geminiData?.candidates?.[0]?.content?.parts || [];
+      const textPart =
+        parts.find((p) => typeof p.text === "string" && !p.thought)?.text ||
+        parts.map((p) => p.text || "").join("");
+
+      return extractJson(textPart);
+    }
+
+    const errJson = await response.json().catch(() => null);
+    lastErrorMsg = errJson?.error?.message || "Code HTTP " + response.status;
+    console.warn("Modèle " + model + " indisponible (" + response.status + ") : " + lastErrorMsg);
+
+    if (response.status === 400 || response.status === 403) {
+      break;
+    }
+  }
+
+  throw new Error(lastErrorMsg);
 }
 
 module.exports = async function handler(req, res) {
@@ -217,42 +280,7 @@ module.exports = async function handler(req, res) {
   else return res.status(400).json({ error: "Mode invalide.", remaining: rate.remaining });
 
   try {
-    const geminiResponse = await fetch(GEMINI_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          maxOutputTokens: 600,
-          thinkingConfig: {
-            thinkingLevel: "low",
-          },
-        },
-      }),
-    });
-
-    if (!geminiResponse.ok) {
-      const errJson = await geminiResponse.json().catch(() => null);
-      const googleMsg = errJson?.error?.message || `Code HTTP ${geminiResponse.status}`;
-      console.error("Gemini API Error:", geminiResponse.status, googleMsg);
-      return res.status(502).json({
-        error: `Erreur Google API : ${googleMsg}`,
-        remaining: rate.remaining,
-      });
-    }
-
-    const geminiData = await geminiResponse.json();
-    const parts = geminiData?.candidates?.[0]?.content?.parts || [];
-    const textPart =
-      parts.find((p) => typeof p.text === "string" && !p.thought)?.text ||
-      parts.map((p) => p.text || "").join("");
-
-    const parsed = extractJson(textPart);
-
+    const parsed = await callGeminiWithFallback(apiKey, prompt);
     return res.status(200).json({
       ok: true,
       mode,
@@ -260,9 +288,8 @@ module.exports = async function handler(req, res) {
       remaining: rate.remaining,
     });
   } catch (err) {
-    console.error("Handler Error:", err);
-    return res.status(500).json({
-      error: `Erreur serveur : ${err.message}`,
+    return res.status(502).json({
+      error: "Erreur Google API : " + err.message,
       remaining: rate.remaining,
     });
   }
